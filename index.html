@@ -3,12 +3,44 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#064e3b" />
+    <title>Vivasayi AI — Tamil Nadu Farming Assistant</title>
     <meta
       name="description"
       content="Vivasayi AI — your Tamil Nadu farming assistant for weather-aware advice, crop diagnosis, and expert guidance in Tamil and English."
     />
-    <title>Vivasayi AI — Tamil Nadu Farming Assistant</title>
+    <meta name="theme-color" content="#064e3b" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- Icons & install (PWA manifest: "Add to Home Screen" on Android) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Vivasayi AI" />
+
+    <!-- Social sharing. Crawlers need absolute URLs: the app origin comes from
+         VITE_COGNITO_REDIRECT_URI (Vite replaces %VITE_*% at build time). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vivasayi AI" />
+    <meta property="og:title" content="Vivasayi AI — Tamil Nadu Farming Assistant" />
+    <meta
+      property="og:description"
+      content="Crop advice, district weather, photo diagnosis and transparent crop-loss claims — in Tamil and English."
+    />
+    <meta property="og:url" content="%VITE_COGNITO_REDIRECT_URI%" />
+    <meta property="og:image" content="%VITE_COGNITO_REDIRECT_URI%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:locale:alternate" content="ta_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Vivasayi AI — Tamil Nadu Farming Assistant" />
+    <meta
+      name="twitter:description"
+      content="Crop advice, district weather, photo diagnosis and transparent crop-loss claims — in Tamil and English."
+    />
+    <meta name="twitter:image" content="%VITE_COGNITO_REDIRECT_URI%/og-image.png" />
   </head>
   <body>
     <div id="root"></div>

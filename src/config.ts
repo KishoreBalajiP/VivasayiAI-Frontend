@@ -9,6 +9,11 @@ export const config = {
     domain: import.meta.env.VITE_COGNITO_DOMAIN || '',
     clientId: import.meta.env.VITE_COGNITO_CLIENT_ID || '',
     redirectUri: import.meta.env.VITE_COGNITO_REDIRECT_URI || window.location.origin,
+    // Sent as `identity_provider` on the authorize request so Cognito redirects straight to
+    // Google instead of first rendering its own Hosted UI page (one full page load and one extra
+    // click saved). Must match the IdP name configured in the user pool ("Google" by default).
+    // Set VITE_COGNITO_IDENTITY_PROVIDER to an empty string to show the Hosted UI again.
+    identityProvider: import.meta.env.VITE_COGNITO_IDENTITY_PROVIDER ?? 'Google',
   },
   auth: {
     // Namespace for client-side auth storage (sessionStorage / in-memory fallback).

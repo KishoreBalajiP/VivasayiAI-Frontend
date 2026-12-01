@@ -56,15 +56,15 @@ export const Navbar = ({
     // 7.7:1, above the 3:1 WCAG 1.4.11 minimum). Scoped by surface, not per control, so a control
     // added here later gets the right ring without remembering a class. The white user menu below
     // is marked data-surface="light" and keeps the brand-700 ring.
-    <header data-surface="dark" className="relative z-30 shrink-0 bg-brand-900 text-white shadow-md">
-      <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-4">
+    <header data-surface="dark" className="relative z-30 shrink-0 border-b border-white/10 bg-brand-900 bg-gradient-to-r from-brand-950 to-brand-900 text-white shadow-sm">
+      <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-5">
         {/* BRAND */}
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-green-700 shadow-inner">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-sm ring-1 ring-inset ring-white/20">
             <Sprout aria-hidden="true" className="h-5 w-5 text-white" />
           </div>
           <div className="min-w-0 leading-tight">
-            <div className="sr-only font-bold sm:not-sr-only sm:truncate sm:text-base">Vivasayi AI</div>
+            <div className="sr-only font-bold tracking-tight sm:not-sr-only sm:truncate sm:text-base">Vivasayi <span className="text-brand-300">AI</span></div>
             <div className="hidden truncate text-2xs text-brand-200 lg:block">
               {t('appTitle')}
             </div>
@@ -81,9 +81,9 @@ export const Navbar = ({
             onClick={onOpenProfile}
             title={farmDistrict ? t('headerFarmDistrictTitle') : t('headerSetFarmDistrictTitle')}
             className={cn(
-              'ml-1 flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors sm:text-sm',
+              'ml-1 flex min-w-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm',
               farmDistrict
-                ? 'bg-brand-800 text-brand-100 hover:bg-brand-700'
+                ? 'bg-white/10 text-brand-50 ring-1 ring-inset ring-white/15 hover:bg-white/15'
                 : 'border border-brand-600 text-brand-100 hover:bg-brand-800'
             )}
           >
@@ -98,7 +98,7 @@ export const Navbar = ({
 
         {/* SECTION TOGGLE (Assistant / Claims / Admin). Below 640px only the icon shows, but the
             label stays in the accessibility tree (sr-only), so every button keeps its name. */}
-        <nav aria-label={t('mainNavigation')} className="flex items-center rounded-full border border-brand-700 bg-brand-800 p-0.5 text-sm">
+        <nav aria-label={t('mainNavigation')} className="flex items-center rounded-full border border-white/10 bg-brand-800 p-1 text-sm">
           {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map(({ section: target, labelKey, icon: Icon }) => (
             <button
               key={target}
@@ -106,7 +106,7 @@ export const Navbar = ({
               onClick={() => onSelectSection(target)}
               aria-current={section === target ? 'page' : undefined}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold transition-colors sm:px-3',
+                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 font-semibold transition-colors sm:px-3.5',
                 section === target ? 'bg-white text-brand-900 shadow' : 'text-brand-100 hover:text-white'
               )}
             >
@@ -120,7 +120,7 @@ export const Navbar = ({
         <div
           role="group"
           aria-label={t('changeLanguage')}
-          className="flex items-center rounded-full border border-brand-700 bg-brand-800 p-0.5 text-xs sm:text-sm"
+          className="flex items-center rounded-full border border-white/10 bg-brand-800 p-1 text-xs sm:text-sm"
         >
           {LANGUAGES.map((lang) => (
             <button
@@ -131,7 +131,7 @@ export const Navbar = ({
               aria-label={lang.label}
               lang={lang.code}
               className={cn(
-                'rounded-full px-2 py-1 font-semibold transition-colors sm:px-3',
+                'rounded-full px-2 py-1.5 font-semibold transition-colors sm:px-3',
                 language === lang.code ? 'bg-white text-brand-900 shadow' : 'text-brand-100 hover:text-white'
               )}
             >
@@ -148,7 +148,7 @@ export const Navbar = ({
             onClick={() => setMenuOpen((o) => !o)}
             aria-label={user?.email ?? t('account')}
             aria-expanded={menuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white ring-2 ring-brand-500/50 transition hover:bg-brand-600"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-bold text-white ring-2 ring-white/20 transition hover:ring-white/40"
           >
             {initials}
           </button>
@@ -163,9 +163,9 @@ export const Navbar = ({
               />
               <div
                 data-surface="light"
-                className="absolute right-0 top-11 z-50 w-56 overflow-hidden rounded-control border border-gray-100 bg-white text-ink shadow-xl"
+                className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-card border border-surface-border bg-white py-1 text-ink shadow-xl ring-1 ring-black/5"
               >
-                <div className="border-b border-gray-100 px-3 py-2.5">
+                <div className="mb-1 border-b border-surface-border px-4 py-3">
                   <div className="truncate text-sm font-semibold">
                     {user?.name || name || 'Vivasayi AI'}
                   </div>
@@ -182,7 +182,7 @@ export const Navbar = ({
                         setMenuOpen(false);
                         onOpenProfile();
                       }}
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm focus-visible:outline-offset-[-2px] hover:bg-brand-50"
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm focus-visible:outline-offset-[-2px] hover:bg-brand-50"
                     >
                       <User aria-hidden="true" className="h-4 w-4 text-brand-700" />
                       {t('farmProfile')}
@@ -193,7 +193,7 @@ export const Navbar = ({
                         setMenuOpen(false);
                         onOpenManageParcels();
                       }}
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm focus-visible:outline-offset-[-2px] hover:bg-brand-50"
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm focus-visible:outline-offset-[-2px] hover:bg-brand-50"
                     >
                       <Map aria-hidden="true" className="h-4 w-4 text-brand-700" />
                       {t('manageParcels')}
@@ -206,7 +206,7 @@ export const Navbar = ({
                       setMenuOpen(false);
                       onOpenProfile();
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm focus-visible:outline-offset-[-2px] hover:bg-brand-50"
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm focus-visible:outline-offset-[-2px] hover:bg-brand-50"
                   >
                     <User aria-hidden="true" className="h-4 w-4 text-brand-700" />
                     {t('setupProfile')}
@@ -219,7 +219,7 @@ export const Navbar = ({
                     setMenuOpen(false);
                     logout();
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm focus-visible:outline-offset-[-2px] text-danger-fg hover:bg-danger-bg"
+                  className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm focus-visible:outline-offset-[-2px] text-danger-fg hover:bg-danger-bg"
                 >
                   <LogOut aria-hidden="true" className="h-4 w-4" />
                   {t('logout')}

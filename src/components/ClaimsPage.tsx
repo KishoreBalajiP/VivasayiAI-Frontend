@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, FileText, Loader2, Plus, RefreshCw } from 'lucide-react';
+import { ArrowRight, FileText, Plus, RefreshCw } from 'lucide-react';
 import { ApiClientError } from '../api/client';
 import { uploadImage } from '../api';
 import {
@@ -21,7 +21,7 @@ import { ClaimStateBadge } from './ClaimStatusCard';
 import { ClaimTracker } from './claims/ClaimTracker';
 import { FarmProfileEditor } from './FarmProfileEditor';
 import { ManageParcels } from './ManageParcels';
-import { Alert, Button, EmptyState } from './ui';
+import { Alert, Button, EmptyState, Skeleton } from './ui';
 import type { FarmProfile, LossClaim, ParcelRecord } from '../types';
 
 // Overlays opened from the claims screens. They are not routes: each remembers the route it was
@@ -200,9 +200,28 @@ const ClaimsList = ({ language, onOpenNew, onOpenClaim }: ClaimsListProps) => {
 
   if (listState.kind === 'loading') {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 text-ink-muted" aria-busy="true">
-        <Loader2 aria-hidden="true" className="h-8 w-8 animate-spin text-brand-700" />
-        <p className="text-sm">{t('loading')}</p>
+      <div role="status" aria-busy="true" className="mx-auto w-full max-w-5xl px-3 pb-8 pt-1 sm:px-4">
+        <span className="sr-only">{t('loading')}</span>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-4 w-64 max-w-[60vw]" />
+          </div>
+          <Skeleton className="h-11 w-32 rounded-control" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="rounded-card border border-surface-border bg-white p-4 shadow-card">
+              <div className="flex items-start justify-between gap-2">
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+              </div>
+              <Skeleton className="mt-3 h-3 w-1/3" />
+              <Skeleton className="mt-5 h-3 w-full" />
+              <Skeleton className="mt-2 h-3 w-4/5" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Trash2, X, Loader2, Plus } from 'lucide-react';
+import { Trash2, X, Loader2, Plus, MessageSquareText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
@@ -10,7 +10,7 @@ import {
 } from '../api';
 import { ApiClientError, friendlyMessageKey } from '../api/client';
 import type { ChatSessionRecord } from '../types';
-import { Button } from './ui';
+import { Button, EmptyState, Skeleton } from './ui';
 
 interface Props {
   activeChatId: string | null;
@@ -200,9 +200,17 @@ export default function ChatSidebar({
 
         <div data-testid="chat-list" className="flex-1 overflow-y-auto mb-3">
           {isLoadingList && chats.length === 0 ? (
-            <div className="flex items-center justify-center gap-2 text-ink-subtle text-center py-4">
-              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-              <span>{t('loadingChats')}</span>
+            <div role="status" aria-busy="true" className="space-y-2 py-1">
+              <span className="sr-only">{t('loadingChats')}</span>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="flex items-center gap-3 rounded-lg px-2 py-2.5">
+                  <Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
+                  <div className="flex-1 space-y-1.5">
+                    <Skeleton className={i % 2 ? 'h-3 w-2/3' : 'h-3 w-5/6'} />
+                    <Skeleton className="h-2.5 w-1/3" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : chats.length === 0 && listError ? (
             <div className="text-center py-4">
@@ -217,9 +225,7 @@ export default function ChatSidebar({
               </button>
             </div>
           ) : chats.length === 0 ? (
-            <p className="text-ink-subtle text-center py-4">
-              {t('noChats')}
-            </p>
+            <EmptyState size="compact" icon={MessageSquareText} title={t('noChats')} body={t('chatsEmptyBody')} />
           ) : (
             chats.map(chat => (
               <div

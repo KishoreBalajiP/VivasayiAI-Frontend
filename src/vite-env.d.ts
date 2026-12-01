@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_COGNITO_DOMAIN: string;
   readonly VITE_COGNITO_CLIENT_ID: string;
   readonly VITE_COGNITO_REDIRECT_URI: string;
+  // Optional Cognito IdP name sent as identity_provider (default "Google"); empty shows the Hosted UI.
+  readonly VITE_COGNITO_IDENTITY_PROVIDER?: string;
   // Optional Raster OSM-compatible tile template for the MapLibre parcel map
   // (e.g. https://tile.openstreetmap.org/{z}/{x}/{y}.png). Falls back to the free
   // OpenStreetMap standard tile server when unset. Never put a secret here.

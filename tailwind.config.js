@@ -59,9 +59,11 @@ export default {
       borderRadius: { control: '0.75rem', card: '1rem' },
       // Replaces the ad-hoc text-[11px] / text-[10px] sizes.
       fontSize: { '2xs': ['0.6875rem', { lineHeight: '1rem' }] },
-      // Tamil-capable stack (was hard-coded on body in index.css).
+      // Self-hosted Inter + Noto Sans Tamil first (imported in src/main.tsx); system fonts fall back.
       fontFamily: {
         sans: [
+          'Inter',
+          '"Noto Sans Tamil"',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',

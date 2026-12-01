@@ -257,6 +257,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Coming back from the Google page restores this page from the back/forward cache with the
+  // button still busy; reset it so the farmer can try again.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsAuthenticating(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   const login = useCallback(async () => {
     setAuthError(null);
 
@@ -282,7 +292,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       redirect_uri: config.cognito.redirectUri,
       state,
     });
+    // Skip the Cognito Hosted UI page and go straight to Google.
+    if (config.cognito.identityProvider) {
+      params.set('identity_provider', config.cognito.identityProvider);
+    }
 
+    // Immediate feedback: the button shows "Redirecting…" while the browser navigates away.
+    setIsAuthenticating(true);
     window.location.assign(
       `https://${config.cognito.domain}/oauth2/authorize?${params.toString()}`
     );

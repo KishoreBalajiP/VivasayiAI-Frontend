@@ -2,6 +2,8 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { enV2 } from './locales/v2.en';
 import { taV2 } from './locales/v2.ta';
+import { enLanding } from './locales/landing.en';
+import { taLanding } from './locales/landing.ta';
 
 const resources = {
   en: {
@@ -823,7 +825,9 @@ allDeleted: 'All chats cleared successfully!',
       chatSourcesLabel: 'Sources',
 
       // 2026-10 plan keys (design system, routing, farm-first location, claim tracker…)
-      ...enV2
+      ...enV2,
+      // Public site (header, landing page, footer, sign-in splash)
+      ...enLanding
     }
   },
   ta: {
@@ -1638,7 +1642,8 @@ stop: 'நிறுத்தவும்',
       chatSourcesLabel: 'ஆதாரங்கள்',
 
       // 2026-10 plan keys — typed against enV2, so parity is checked at compile time
-      ...taV2
+      ...taV2,
+      ...taLanding
     }
   }
 };

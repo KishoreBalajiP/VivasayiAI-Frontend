@@ -1,162 +1,381 @@
+import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  ArrowRight,
+  Camera,
+  Check,
+  CheckCircle2,
+  CloudSun,
+  FileCheck2,
+  Fingerprint,
+  Languages,
+  Loader2,
+  Lock,
+  Map,
+  MapPinOff,
+  MessageSquareText,
+  Mic,
+  ShieldCheck,
+  Sprout,
+  UserCheck,
+  UserRound,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { MapPin, Sprout, CloudSun, Leaf, Camera, ShieldCheck } from 'lucide-react';
-import { Alert, Button } from './ui';
+import { preconnectAuthHosts } from '../utils/preconnect';
+import { Alert } from './ui';
+import { GoogleIcon } from './landing/brand';
+import { PublicHeader } from './landing/PublicHeader';
+import { PublicFooter } from './landing/PublicFooter';
+import { ProductShowcase } from './landing/ProductShowcase';
 
-// PUBLIC LANDING PAGE — a premium two-panel experience, never an empty green screen.
-//
-// DESKTOP: brand/headline → farm-first context/tips on the LEFT, login card on the RIGHT.
-// MOBILE: intro → login card → context (login stays above the fold).
+// PUBLIC SITE — header, hero with the sign-in card, product sections, FAQ and footer.
 //
 // Farm-first (plan B6): the landing page explains that weather and advice follow the farm
 // district from the farm profile. It never shows the device's free-text place name or an
-// "Outside Tamil Nadu" verdict (the source of "…, Andhra Pradesh" next to a Chennai farm), and it
-// never asks for location permission. Weather itself requires the backend Bearer token (all app
-// routes are behind requireAuth), so pre-login we show an honest note instead of calling the API.
+// "Outside Tamil Nadu" verdict, and it never asks for location permission. Weather itself
+// requires the backend Bearer token, so nothing here calls the API.
+//
+// Copy only describes what the product does — no invented user counts, ratings or awards.
 
-const FEATURES = [
-  { key: 'featureWeather', icon: CloudSun },
-  { key: 'featureCrop', icon: Leaf },
-  { key: 'featureDiagnosis', icon: Camera },
-  { key: 'featurePersonalized', icon: ShieldCheck },
+const HERO_POINTS = ['lpHeroPoint1', 'lpHeroPoint2', 'lpHeroPoint3'] as const;
+
+const HIGHLIGHTS = [
+  { icon: Languages, title: 'lpHighlightLang', body: 'lpHighlightLangBody' },
+  { icon: Mic, title: 'lpHighlightVoice', body: 'lpHighlightVoiceBody' },
+  { icon: Sprout, title: 'lpHighlightFarm', body: 'lpHighlightFarmBody' },
+  { icon: UserCheck, title: 'lpHighlightReview', body: 'lpHighlightReviewBody' },
 ] as const;
 
-// Existing, already-approved static farming prompts from i18n (no new agricultural claims).
-const TIPS = ['pestControl', 'cropSuggestions', 'fertilizerQuestion', 'weather'] as const;
+const FEATURES = [
+  { icon: MessageSquareText, title: 'lpFeatChatTitle', body: 'lpFeatChatBody' },
+  // Farm-first weather card keeps the established landingFarmFirst* copy.
+  { icon: CloudSun, title: 'landingFarmFirstTitle', body: 'lpFeatWeatherBody' },
+  { icon: Camera, title: 'lpFeatDiagnosisTitle', body: 'lpFeatDiagnosisBody' },
+  { icon: Map, title: 'lpFeatParcelsTitle', body: 'lpFeatParcelsBody' },
+  { icon: FileCheck2, title: 'lpFeatClaimsTitle', body: 'lpFeatClaimsBody' },
+  { icon: UserRound, title: 'lpFeatProfileTitle', body: 'lpFeatProfileBody' },
+] as const;
+
+const STEPS = [
+  { title: 'lpStep1Title', body: 'lpStep1Body' },
+  { title: 'lpStep2Title', body: 'lpStep2Body' },
+  { title: 'lpStep3Title', body: 'lpStep3Body' },
+] as const;
+
+const CLAIM_POINTS = ['lpClaimsPoint1', 'lpClaimsPoint2', 'lpClaimsPoint3', 'lpClaimsPoint4'] as const;
+
+const TRUST = [
+  { icon: Fingerprint, title: 'lpTrustAuthTitle', body: 'lpTrustAuthBody' },
+  { icon: Lock, title: 'lpTrustDataTitle', body: 'lpTrustDataBody' },
+  { icon: MapPinOff, title: 'lpTrustLocationTitle', body: 'lpTrustLocationBody' },
+] as const;
+
+const FAQ = [
+  { q: 'lpFaq1Q', a: 'lpFaq1A' },
+  { q: 'lpFaq2Q', a: 'lpFaq2A' },
+  { q: 'lpFaq3Q', a: 'lpFaq3A' },
+  { q: 'lpFaq4Q', a: 'lpFaq4A' },
+] as const;
+
+const SectionHeading = ({ eyebrow, title, body, center = false }: { eyebrow?: string; title: string; body?: string; center?: boolean }) => (
+  <div className={center ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}>
+    {eyebrow && <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">{eyebrow}</p>}
+    <h2 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h2>
+    {body && <p className="mt-4 text-lg leading-relaxed text-ink-muted">{body}</p>}
+  </div>
+);
+
+const Section = ({ id, className = '', children }: { id?: string; className?: string; children: ReactNode }) => (
+  <section id={id} className={`scroll-mt-20 py-20 sm:py-24 ${className}`}>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</div>
+  </section>
+);
 
 export const LoginScreen = () => {
   const { t } = useTranslation();
   const { login, isAuthenticating, authError } = useAuth();
 
-  const renderFarmFirstBlock = () => (
-    <div className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-brand-50 text-brand-700">
-        <MapPin aria-hidden="true" className="h-5 w-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-base font-semibold text-ink">{t('landingFarmFirstTitle')}</p>
-        <p className="mt-0.5 text-sm text-ink-muted">{t('landingFarmFirstBody')}</p>
-      </div>
-    </div>
-  );
+  // Warm the connections the sign-in redirect chain will use.
+  useEffect(() => {
+    preconnectAuthHosts();
+  }, []);
+
+  const signIn = () => void login();
 
   return (
-    <div className="min-h-dvh bg-brand-50/60">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr),22rem] lg:items-center lg:gap-14 lg:py-10">
-        {/* ── LEFT: BRAND + HEADLINE + CONTEXT + TIPS + FEATURES ─────────────────────── */}
-        <section className="order-2 min-w-0 lg:order-none">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 shadow-md">
-              <Sprout aria-hidden="true" className="h-7 w-7 text-white" />
-            </div>
-            <div>
-              <div className="text-lg font-bold text-brand-950 sm:text-xl">Vivasayi AI</div>
-              <div className="text-xs font-medium tracking-wide text-brand-700 uppercase">
-                {t('landingKicker')}
-              </div>
-            </div>
+    <div id="top" className="min-h-dvh bg-white text-ink">
+      <PublicHeader onSignIn={signIn} />
+
+      <main id="main">
+        {/* ── HERO ─────────────────────────────────────────────────────────────────────── */}
+        <section data-surface="dark" className="relative overflow-hidden bg-brand-950 pb-20 pt-28 text-white sm:pb-24 sm:pt-32 lg:pb-28">
+          {/* Decorative backdrop: soft glow + fine grid */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="absolute -top-40 left-1/2 h-[36rem] w-[60rem] -translate-x-1/2 rounded-full bg-brand-600/25 blur-3xl" />
+            <div
+              className="absolute inset-0 opacity-[0.07]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)',
+                backgroundSize: '48px 48px',
+                maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
+                WebkitMaskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
+              }}
+            />
           </div>
 
-          <h1 className="mt-6 max-w-xl text-3xl leading-tight font-bold text-brand-950 sm:text-4xl lg:text-5xl">
-            {t('heroHeadline')}
-          </h1>
-          <p className="mt-3 max-w-xl text-base text-brand-600 sm:text-lg">
-            {t('heroSubline')}
-          </p>
-
-          {/* FARM-FIRST CONTEXT — weather and advice follow the farm district after sign-in */}
-          <div className="mt-7 max-w-xl rounded-2xl border border-brand-100 bg-white p-4 text-left shadow-sm sm:p-5">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-brand-700">
-              <MapPin aria-hidden="true" className="h-4 w-4 text-brand-700" />
-              <span>{t('landingContextTitle')}</span>
-            </div>
-            <p className="mt-1 text-xs text-brand-600">
-              {t('landingContextSubtitle')}
-            </p>
-            {renderFarmFirstBlock()}
-
-            <div className="my-3 border-t border-dashed border-gray-200" />
-
-            <div className="flex items-center gap-2 text-sm text-brand-600">
-              <CloudSun aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-600" />
-              <span>{t('signInForWeather')}</span>
-            </div>
-          </div>
-
-          {/* TIPS — existing approved static suggestions */}
-          <div className="mt-6 max-w-xl">
-            <p className="text-xs font-semibold tracking-wide text-brand-800 uppercase">
-              {t('tipHeading')}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {TIPS.map((key) => (
-                <span
-                  key={key}
-                  className="rounded-full border-brand-100 bg-white px-3 py-1.5 text-xs font-medium text-brand-600 shadow-sm"
-                >
-                  {t(key)}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* FEATURES */}
-          <div className="mt-6 grid max-w-xl grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {FEATURES.map(({ key, icon: Icon }) => (
-              <div
-                key={key}
-                className="flex items-center gap-3 rounded-xl border border-brand-100 bg-white px-3.5 py-3 shadow-sm"
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr),26rem] lg:gap-16 lg:px-8">
+            <div className="min-w-0">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-200 ring-1 ring-inset ring-white/15 sm:text-sm">
+                <Sprout aria-hidden="true" className="h-4 w-4" />
+                {t('lpHeroEyebrow')}
+              </p>
+              <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+                {t('lpHeroTitle')}
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-brand-100">{t('lpHeroBody')}</p>
+              <ul className="mt-8 space-y-3">
+                {HERO_POINTS.map((key) => (
+                  <li key={key} className="flex items-start gap-3 text-brand-50">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500/30">
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-brand-200" />
+                    </span>
+                    {t(key)}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#features"
+                className="mt-10 hidden items-center gap-2 rounded-control text-sm font-semibold text-brand-200 transition-colors hover:text-white lg:inline-flex"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-                  <Icon className="h-5 w-5" />
+                {t('lpExplore')}
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </div>
+
+            {/* SIGN-IN CARD */}
+            <div data-surface="light" className="w-full rounded-2xl bg-white p-6 text-ink shadow-2xl ring-1 ring-black/5 sm:p-8">
+              <h2 className="text-2xl font-bold tracking-tight">{t('lpSignInCardTitle')}</h2>
+              <p className="mt-2 text-sm text-ink-muted">{t('lpSignInCardBody')}</p>
+
+              {authError && (
+                <Alert tone="danger" className="mt-5">
+                  {t(authError)}
+                </Alert>
+              )}
+
+              <button
+                type="button"
+                onClick={signIn}
+                disabled={isAuthenticating}
+                aria-busy={isAuthenticating || undefined}
+                className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-control border border-surface-border bg-white px-5 py-3 text-base font-semibold text-ink shadow-sm transition hover:border-gray-300 hover:bg-surface-muted hover:shadow disabled:cursor-wait disabled:opacity-70"
+              >
+                {isAuthenticating ? (
+                  <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-brand-700" />
+                ) : (
+                  <GoogleIcon />
+                )}
+                {isAuthenticating ? t('lpRedirecting') : t('loginWithGoogle')}
+              </button>
+
+              <p className="mt-4 text-center text-xs text-ink-subtle">{t('lpSignInPrivacy')}</p>
+
+              <div className="mt-6 grid grid-cols-3 gap-2 border-t border-surface-border pt-5 text-center text-2xs font-medium text-ink-muted">
+                <span className="flex flex-col items-center gap-1.5">
+                  <ShieldCheck aria-hidden="true" className="h-4 w-4 text-brand-700" />
+                  {t('lpTrustEncrypted')}
                 </span>
-                <span className="text-sm font-medium text-brand-800">{t(key)}</span>
+                <span className="flex flex-col items-center gap-1.5">
+                  <Lock aria-hidden="true" className="h-4 w-4 text-brand-700" />
+                  {t('lpTrustPrivate')}
+                </span>
+                <span className="flex flex-col items-center gap-1.5">
+                  <Languages aria-hidden="true" className="h-4 w-4 text-brand-700" />
+                  {t('lpTrustBilingual')}
+                </span>
               </div>
-            ))}
+            </div>
           </div>
         </section>
 
-        {/* ── RIGHT: LOGIN CARD ──────────────────────────────────────────────────────── */}
-        <aside className="order-first lg:order-none">
-          <div className="w-full rounded-2xl border border-gray-200 bg-white p-5 shadow-md sm:p-6">
-            <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">{t('signInTitle')}</h2>
-            <p className="mt-1 text-sm text-gray-500">{t('signInSubtitle')}</p>
+        {/* ── HIGHLIGHTS STRIP ─────────────────────────────────────────────────────────── */}
+        <div className="border-b border-surface-border bg-surface-muted">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-8">
+            {HIGHLIGHTS.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="flex items-start gap-3">
+                <Icon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
+                <div>
+                  <p className="text-sm font-semibold text-ink">{t(title)}</p>
+                  <p className="mt-0.5 text-sm text-ink-muted">{t(body)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
 
-            {authError && (
-              <Alert tone="danger" className="mt-4">
-                {t(authError)}
-              </Alert>
-            )}
+        {/* ── PRODUCT TOUR (illustrative mock screens) ────────────────────────────────── */}
+        <ProductShowcase />
 
-            <Button
-              variant="secondary"
-              size="lg"
-              onClick={login}
-              loading={isAuthenticating}
-              className="mt-5 w-full"
-              leadingIcon={
-                <svg className="h-5 w-5" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                </svg>
-              }
-            >
-              {isAuthenticating ? t('signingIn') : t('loginWithGoogle')}
-            </Button>
+        {/* ── FEATURES ─────────────────────────────────────────────────────────────────── */}
+        <Section id="features" className="bg-surface-muted">
+          <SectionHeading eyebrow={t('lpFeaturesEyebrow')} title={t('lpFeaturesTitle')} body={t('lpFeaturesBody')} center />
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map(({ icon: Icon, title, body }) => (
+              <div
+                key={title}
+                className="group rounded-card border border-surface-border bg-white p-6 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-control bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100 transition-colors group-hover:bg-brand-700 group-hover:text-white">
+                  <Icon aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold text-ink">{t(title)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{t(body)}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
 
-            <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-subtle">
-              <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
-              {t('secureSignIn')}
+        {/* ── HOW IT WORKS ─────────────────────────────────────────────────────────────── */}
+        <Section id="how-it-works">
+          <SectionHeading eyebrow={t('lpHowEyebrow')} title={t('lpHowTitle')} center />
+          <div className="relative mt-14">
+          <div aria-hidden="true" className="absolute left-[16.66%] right-[16.66%] top-6 hidden h-px bg-brand-200 md:block" />
+          <ol className="relative grid gap-10 md:grid-cols-3 md:gap-8">
+            {STEPS.map(({ title, body }, index) => (
+              <li key={title} className="relative text-center">
+                <span className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-lg font-bold text-white shadow-md ring-8 ring-white">
+                  {index + 1}
+                </span>
+                <h3 className="mt-5 text-lg font-semibold text-ink">{t(title)}</h3>
+                <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-ink-muted">{t(body)}</p>
+              </li>
+            ))}
+          </ol>
+          </div>
+        </Section>
+
+        {/* ── CLAIMS ───────────────────────────────────────────────────────────────────── */}
+        <Section id="claims">
+          <div className="grid items-center gap-14 lg:grid-cols-2">
+            <div>
+              <SectionHeading eyebrow={t('lpClaimsEyebrow')} title={t('lpClaimsTitle')} body={t('lpClaimsBody')} />
+              <ul className="mt-8 space-y-4">
+                {CLAIM_POINTS.map((key) => (
+                  <li key={key} className="flex items-start gap-3">
+                    <CheckCircle2 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
+                    <span className="text-ink">{t(key)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Illustrative tracker (static sample, labelled as such) */}
+            <figure className="relative">
+              <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-brand-100 to-brand-50" />
+              <div className="rounded-card border border-surface-border bg-white p-6 shadow-xl sm:p-8">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-semibold text-ink">{t('lpMockClaimTitle')}</p>
+                  <span className="rounded-full bg-warning-bg px-2.5 py-1 text-xs font-semibold text-warning-fg ring-1 ring-inset ring-warning-border">
+                    {t('lpMockInProgress')}
+                  </span>
+                </div>
+                <ol className="mt-6 space-y-0">
+                  {(['lpMockStepSubmitted', 'lpMockStepEvidence', 'lpMockStepVerification', 'lpMockStepReview'] as const).map(
+                    (key, index, all) => {
+                      const state = index < 2 ? 'done' : index === 2 ? 'current' : 'upcoming';
+                      return (
+                        <li key={key} className="relative flex gap-4 pb-6 last:pb-0">
+                          {index < all.length - 1 && (
+                            <span
+                              aria-hidden="true"
+                              className={`absolute left-[0.6875rem] top-7 h-[calc(100%-1.5rem)] w-0.5 ${state === 'done' ? 'bg-brand-600' : 'bg-surface-border'}`}
+                            />
+                          )}
+                          <span
+                            className={
+                              state === 'done'
+                                ? 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white'
+                                : state === 'current'
+                                  ? 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-brand-600 bg-white'
+                                  : 'h-6 w-6 shrink-0 rounded-full border-2 border-surface-border bg-white'
+                            }
+                          >
+                            {state === 'done' && <Check aria-hidden="true" className="h-3.5 w-3.5" />}
+                            {state === 'current' && <span className="h-2 w-2 rounded-full bg-brand-600" />}
+                          </span>
+                          <span className={state === 'upcoming' ? 'text-sm text-ink-subtle' : 'text-sm font-medium text-ink'}>
+                            {t(key)}
+                          </span>
+                        </li>
+                      );
+                    }
+                  )}
+                </ol>
+              </div>
+              <figcaption className="mt-3 text-center text-xs text-ink-subtle">{t('lpMockSample')}</figcaption>
+            </figure>
+          </div>
+        </Section>
+
+        {/* ── TRUST ────────────────────────────────────────────────────────────────────── */}
+        <Section id="trust" className="bg-surface-muted">
+          <SectionHeading eyebrow={t('lpTrustEyebrow')} title={t('lpTrustTitle')} center />
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            {TRUST.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="rounded-card bg-white p-6 shadow-card ring-1 ring-surface-border">
+                <Icon aria-hidden="true" className="h-6 w-6 text-brand-700" />
+                <h3 className="mt-4 font-semibold text-ink">{t(title)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{t(body)}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        {/* ── FAQ ──────────────────────────────────────────────────────────────────────── */}
+        <Section id="faq">
+          <div className="mx-auto max-w-3xl">
+            <SectionHeading title={t('lpFaqTitle')} center />
+            <div className="mt-12 divide-y divide-surface-border border-y border-surface-border">
+              {FAQ.map(({ q, a }) => (
+                <details key={q} className="group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-control text-left font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                    {t(q)}
+                    <span
+                      aria-hidden="true"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-ink-muted transition-transform group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 pr-10 text-sm leading-relaxed text-ink-muted">{t(a)}</p>
+                </details>
+              ))}
             </div>
           </div>
+        </Section>
 
-          <footer className="mt-4 text-center text-xs text-gray-500">
-              {t('landingFooterNote')}
-            </footer>
-        </aside>
-      </div>
+        {/* ── CLOSING CTA ──────────────────────────────────────────────────────────────── */}
+        <section data-surface="dark" className="bg-brand-800">
+          <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{t('lpCtaTitle')}</h2>
+              <p className="mt-2 text-brand-100">{t('lpCtaBody')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={signIn}
+              disabled={isAuthenticating}
+              className="inline-flex min-h-12 shrink-0 items-center gap-3 rounded-control bg-white px-6 text-base font-semibold text-ink shadow-sm transition hover:bg-brand-50 disabled:opacity-70"
+            >
+              <GoogleIcon />
+              {t('lpCtaButton')}
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <PublicFooter />
     </div>
   );
 };

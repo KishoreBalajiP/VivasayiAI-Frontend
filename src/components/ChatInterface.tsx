@@ -17,7 +17,7 @@ import { sendChatMessage, getChatSession, runImageTurn, listParcels } from '../a
 import type { ChatResult } from '../api';
 import { ApiClientError, friendlyMessageKey } from '../api/client';
 import VoiceRecorder from './VoiceRecorder';
-import { Button } from './ui';
+import { Button, Skeleton } from './ui';
 import { validateImageFile } from '../utils/imageValidation';
 
 interface Props {
@@ -394,8 +394,12 @@ export const ChatInterface = ({
               data-testid="chat-welcome"
               className="flex flex-1 flex-col items-center justify-center px-4 py-8 text-center"
             >
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-green-700 shadow-lg">
-                <Sprout className="h-8 w-8 text-white" />
+              <div aria-hidden="true" className="relative mb-5 flex h-24 w-24 items-center justify-center">
+                <span className="absolute inset-0 rounded-full bg-brand-50" />
+                <span className="absolute inset-3 rounded-full bg-brand-100/70" />
+                <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-lg ring-1 ring-inset ring-white/20">
+                  <Sprout className="h-7 w-7 text-white" />
+                </span>
               </div>
 
               <h3 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
@@ -436,9 +440,22 @@ export const ChatInterface = ({
           )}
 
           {isLoadingHistory && (
-            <div className="flex items-center gap-2 px-2 text-sm text-ink-subtle">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>{t('loadingMessages')}</span>
+            <div role="status" aria-busy="true" className="space-y-5 px-1">
+              <span className="sr-only">{t('loadingMessages')}</span>
+              <div className="ml-auto w-3/5 max-w-sm">
+                <Skeleton className="h-12 w-full rounded-2xl rounded-tr-sm bg-brand-100" />
+              </div>
+              <div className="flex gap-2.5">
+                <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
+                <div className="w-4/5 max-w-lg space-y-2 rounded-2xl rounded-tl-sm border border-surface-border bg-white p-3.5">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-11/12" />
+                  <Skeleton className="h-3 w-2/3" />
+                </div>
+              </div>
+              <div className="ml-auto w-2/5 max-w-xs">
+                <Skeleton className="h-10 w-full rounded-2xl rounded-tr-sm bg-brand-100" />
+              </div>
             </div>
           )}
 
