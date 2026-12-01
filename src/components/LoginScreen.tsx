@@ -21,7 +21,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { preconnectAuthHosts } from '../utils/preconnect';
+import { preconnectAuthHosts, warmUpApi } from '../utils/preconnect';
 import { Alert } from './ui';
 import { GoogleIcon } from './landing/brand';
 import { PublicHeader } from './landing/PublicHeader';
@@ -98,6 +98,7 @@ export const LoginScreen = () => {
   // Warm the connections the sign-in redirect chain will use.
   useEffect(() => {
     preconnectAuthHosts();
+    warmUpApi();
   }, []);
 
   const signIn = () => void login();

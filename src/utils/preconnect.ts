@@ -13,6 +13,18 @@ const originOf = (value: string): string | null => {
   }
 };
 
+// Wake the API (a Lambda) while the visitor is still reading the page or on Google's sign-in screen,
+// so POST /auth/google after the redirect lands on a warm container instead of paying a cold start.
+// /health is public and cheap; failures are irrelevant and ignored. Once per page load.
+let warmed = false;
+export const warmUpApi = (): void => {
+  if (warmed || !config.apiUrl || typeof fetch !== 'function') return;
+  warmed = true;
+  fetch(`${config.apiUrl}/health`, { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store' }).catch(() => {
+    // best effort
+  });
+};
+
 export const preconnectAuthHosts = (): void => {
   if (typeof document === 'undefined') return;
   const origins = [
